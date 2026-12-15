@@ -31,6 +31,7 @@ public static class IdentityInfrastructure
         services.AddScoped<IIdentityDb>(sp => sp.GetRequiredService<IdentityDbContext>());
 
         services.Configure<IdentitySecurityOptions>(configuration.GetSection(IdentitySecurityOptions.SectionName));
+        services.Configure<StaffInviteOptions>(configuration.GetSection(StaffInviteOptions.SectionName));
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<OtpOptions>(configuration.GetSection(OtpOptions.SectionName));
         services.Configure<BootstrapAdminOptions>(configuration.GetSection(BootstrapAdminOptions.SectionName));

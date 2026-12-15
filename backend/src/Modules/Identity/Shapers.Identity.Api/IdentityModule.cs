@@ -267,7 +267,7 @@ public sealed class IdentityModule : IModule
             .RequirePermission(IdentityPermissions.UsersView);
 
         admin.MapPost("/people/{personId:guid}/staff-login", async (Guid personId, StaffLoginRequestDto request, AccessService service, CancellationToken ct) =>
-                (await service.PrepareStaffLoginAsync(personId, new StaffLoginRequest(request.Email), ct)).ToHttp())
+                (await service.PrepareStaffLoginAsync(personId, new StaffLoginRequest(request.Email, request.SendEmail), ct)).ToHttp())
             .WithName("PrepareStaffLogin")
             .RequirePermission(IdentityPermissions.GrantsManage);
 
@@ -294,4 +294,5 @@ public sealed class IdentityModule : IModule
     }
 }
 
-public sealed record StaffLoginRequestDto(string Email);
+/// <param name="SendEmail">Email them the set-password link instead of only returning it.</param>
+public sealed record StaffLoginRequestDto(string Email, bool SendEmail = false);

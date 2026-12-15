@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { Badge, Button, Card, Empty, ErrorNote, Field, Loading, PageHeader, Select, TextInput } from '../components/ui';
 import { DateInput } from '../components/DateInput';
 import { api, formatDate, formatDateTime, unwrap, type Schemas } from '../lib/api';
@@ -355,16 +355,26 @@ function AccessCard({ person }: { person: Person }) {
 
   const manageScopes = scopesFor(access, Permissions.grantsManage);
   const grantableScopes = scopes.filter((s) => manageScopes.some((m) => covers(m, s.path)));
-  const [email, setEmail] = useState('');
+  const knownEmail = person.contacts.find((c) => c.type === 'Email' && c.isPrimary)?.value ?? person.contacts.find((c) => c.type === 'Email')?.value ?? '';
+  const [email, setEmail] = useState(knownEmail);
   const [setupLink, setSetupLink] = useState<string | null>(null);
+  const [emailedTo, setEmailedTo] = useState<string | null>(null);
+  const inviteError = (useLocation().state as { inviteError?: string } | null)?.inviteError;
   const [roleId, setRoleId] = useState('');
   const [scope, setScope] = useState('');
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['person-access', person.id] });
 
   const prepare = useMutation({
-    mutationFn: async () =>
-      unwrap(await api.POST('/api/admin/people/{personId}/staff-login', { params: { path: { personId: person.id } }, body: { email } })),
+    mutationFn: async (sendEmail: boolean) =>
+      unwrap(await api.POST('/api/admin/people/{personId}/staff-login', { params: { path: { personId: person.id } }, body: { email, sendEmail } })),
     onSuccess: (setup) => {
+      setSetupLink(null);
+      setEmailedTo(null);
+      if (setup.emailSent) {
+        setEmailedTo(setup.email);
+        void refresh();
+        return;
+      }
       const url = new URL('/set-password', window.location.origin);
       url.searchParams.set('userId', setup.userId);
       url.searchParams.set('token', setup.setupToken);
@@ -424,14 +434,23 @@ function AccessCard({ person }: { person: Person }) {
               className="row"
               onSubmit={(e) => {
                 e.preventDefault();
-                prepare.mutate();
+                prepare.mutate(true);
               }}>
-              <TextInput type="email" required placeholder="Work email for a staff login" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <Button type="submit" busy={prepare.isPending}>
-                Create staff login
+              <TextInput type="email" required placeholder="Email for an admin login" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Button type="submit" variant="primary" busy={prepare.isPending && prepare.variables === true}>
+                {a?.userId ? 'Email a new set-password link' : 'Create login and email a link'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={prepare.isPending || !email}
+                onClick={() => prepare.mutate(false)}>
+                Show link instead
               </Button>
             </form>
           )}
+          {inviteError && !emailedTo && <p className="note note-danger small">{inviteError}</p>}
+          {emailedTo && <p className="note note-accent small">Sent. {emailedTo} has an email with a link to choose their password.</p>}
           {setupLink && (
             <p className="note note-accent small">
               Send this one-time link to {email} privately. It lets them choose a password:

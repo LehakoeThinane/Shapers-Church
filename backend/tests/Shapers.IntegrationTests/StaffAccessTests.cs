@@ -121,6 +121,27 @@ public sealed class StaffAccessTests(ApiFactory api) : IClassFixture<ApiFactory>
         await Assert.ThrowsAsync<PostgresException>(() => db.Database.ExecuteSqlRawAsync("UPDATE platform.audit_entries SET action = 'x'"));
     }
 
+    [Fact]
+    public async Task A_new_staff_login_can_be_emailed_and_the_link_sets_the_password()
+    {
+        var admin = await api.SignInAdminAsync();
+        var person = await CreatePersonAsync(admin, "Emailed", "Invite", null);
+        const string email = "emailed.invite@test.local";
+
+        var setup = await (await admin.PostJsonAsync($"/api/admin/people/{person.Id}/staff-login", new { email, sendEmail = true })).ReadAsync<StaffLoginSetupDto>();
+        Assert.True(setup.EmailSent);
+        Assert.Empty(setup.SetupToken);
+
+        var message = api.Email.Sent.Last(m => m.To == email);
+        var link = new Uri(message.PlainText[(message.PlainText.IndexOf("https://", StringComparison.Ordinal))..].Trim());
+        Assert.Equal("/set-password", link.AbsolutePath);
+        var query = System.Web.HttpUtility.ParseQueryString(link.Query);
+
+        const string password = "a-long-enough-password";
+        (await admin.PostJsonAsync("/api/auth/staff/set-password", new { userId = query["userId"], token = query["token"], password })).EnsureSuccessStatusCode();
+        await api.SignInStaffAsync(email, password);
+    }
+
     private static async Task<PersonDetailDto> CreatePersonAsync(HttpClient admin, string first, string last, Guid? campusId) =>
         await (await admin.PostJsonAsync("/api/admin/people", new CreatePersonRequest(first, last, null, null, null, campusId, null, null, null)))
             .ReadAsync<PersonDetailDto>();
