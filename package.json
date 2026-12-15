@@ -23,7 +23,11 @@
       "zod@4": "4.6.6",
       "undici@8": "^8.12.2",
       "node-forge": "^1.4.1",
-      "decode-uri-component": "^0.5.1"
+      "decode-uri-component": "^0.5.1",
+      "cross-spawn@7": "^7.1.1",
+      "ws@7": "^7.5.14",
+      "ws@8": "^8.23.0",
+      "react-router@8": "^8.5.1"
     },
     "auditConfig": {
       "ignoreGhsas": [
