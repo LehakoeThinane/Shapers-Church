@@ -7279,6 +7279,8 @@ export interface components {
         };
         StaffLoginRequestDto: {
             email: string;
+            /** @default false */
+            sendEmail: boolean;
         };
         StaffLoginResponse: {
             status: components["schemas"]["StaffLoginStatus"];
@@ -7288,6 +7290,8 @@ export interface components {
             userId: string;
             email: string;
             setupToken: string;
+            /** @default false */
+            emailSent: boolean;
         };
         /** @enum {unknown} */
         StaffLoginStatus: "SignedIn" | "TwoFactorRequired";

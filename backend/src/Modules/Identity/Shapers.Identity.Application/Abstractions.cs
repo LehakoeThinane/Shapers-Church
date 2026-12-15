@@ -95,6 +95,14 @@ public sealed class IdentitySecurityOptions
     public int MaxCodesPerDay { get; set; } = 10;
 }
 
+public sealed class StaffInviteOptions
+{
+    public const string SectionName = "Auth:StaffInvite";
+
+    /// <summary>Where the admin portal lives; set-password links point here.</summary>
+    public string AdminSiteUrl { get; set; } = "https://admin.shaperschurch.com";
+}
+
 public sealed class IdentityPermissionProvider : IPermissionProvider
 {
     public IEnumerable<PermissionDefinition> GetPermissions() =>

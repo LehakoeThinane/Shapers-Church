@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { Badge, Button, Card, Empty, ErrorNote, Field, Loading, PageHeader, Select, TextInput } from '../components/ui';
 import { DateInput } from '../components/DateInput';
 import { api, unwrap, type Schemas } from '../lib/api';
-import { can, Permissions, useAccess } from '../lib/access';
+import { can, Permissions, scopesFor, useAccess } from '../lib/access';
 import { useCampuses, useMembershipStatuses } from '../lib/queries';
 import { useScope } from '../lib/scope-context';
 
@@ -165,6 +165,9 @@ export function NewPersonPage() {
   });
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const [inviteLogin, setInviteLogin] = useState(false);
+  const { data: access } = useAccess();
+  const canInvite = scopesFor(access, Permissions.grantsManage).length > 0;
   const set = (patch: Partial<Schemas['CreatePersonRequest']>) => setForm({ ...form, ...patch });
 
   const submit = async (e: FormEvent) => {
@@ -173,7 +176,15 @@ export function NewPersonPage() {
     setError(null);
     try {
       const person = unwrap(await api.POST('/api/admin/people', { body: form }));
-      navigate(`/people/${person.id}`);
+      let inviteError: string | null = null;
+      if (inviteLogin && form.email) {
+        const invite = await api.POST('/api/admin/people/{personId}/staff-login', {
+          params: { path: { personId: person.id } },
+          body: { email: form.email, sendEmail: true },
+        });
+        if (invite.error) inviteError = 'They were added, but the login email could not be sent. Try again from "Login and access" below.';
+      }
+      navigate(`/people/${person.id}`, { state: inviteError ? { inviteError } : undefined });
     } catch (err) {
       setError(err);
     } finally {
@@ -224,6 +235,12 @@ export function NewPersonPage() {
               ))}
             </Select>
           </Field>
+          {canInvite && (
+            <label className="checkbox">
+              <input type="checkbox" checked={inviteLogin} disabled={!form.email} onChange={(e) => setInviteLogin(e.target.checked)} />
+              Give them an admin login and email them a link to choose a password
+            </label>
+          )}
           <div className="form-actions">
             <ErrorNote error={error} />
             <Button variant="primary" type="submit" busy={busy}>

@@ -21591,6 +21591,10 @@
         "properties": {
           "email": {
             "type": "string"
+          },
+          "sendEmail": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -21622,6 +21626,10 @@
           },
           "setupToken": {
             "type": "string"
+          },
+          "emailSent": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
