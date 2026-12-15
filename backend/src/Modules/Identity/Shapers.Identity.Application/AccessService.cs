@@ -5,6 +5,7 @@ using Shapers.Identity.Domain;
 using Shapers.People.Contracts;
 using Shapers.Platform.Auditing;
 using Shapers.Platform.Authorization;
+using Shapers.Platform.Email;
 using Shapers.Platform.Text;
 
 namespace Shapers.Identity.Application;
@@ -36,9 +37,9 @@ public sealed record PersonAccessDto(Guid PersonId, Guid? UserId, string? Email,
 
 public sealed record CreateGrantRequest(Guid PersonId, Guid RoleId, string Scope, DateTimeOffset? ExpiresAt, string? Reason);
 
-public sealed record StaffLoginRequest(string Email);
+public sealed record StaffLoginRequest(string Email, bool SendEmail = false);
 
-public sealed record StaffLoginSetupDto(Guid UserId, string Email, string SetupToken);
+public sealed record StaffLoginSetupDto(Guid UserId, string Email, string SetupToken, bool EmailSent = false);
 
 public sealed record PreferencesRequest(string Palette);
 
@@ -54,6 +55,8 @@ public sealed class AccessService(
     IAuditLog audit,
     ISystemRoleDefaults defaults,
     Microsoft.Extensions.Options.IOptions<IdentitySecurityOptions> security,
+    Microsoft.Extensions.Options.IOptions<StaffInviteOptions> invite,
+    IEmailSender emailSender,
     TimeProvider clock)
 {
     public async Task<Result<MyAccessDto>> GetMyAccessAsync(CancellationToken cancellationToken)
@@ -361,7 +364,24 @@ public sealed class AccessService(
 
         var (account, token) = prepared.Value;
         await audit.RecordAsync(new AuditRecord("identity.staff_login.prepared", "user", account.Id.ToString(), ScopePath.Parse(person.Scope), new { person.Id }), cancellationToken);
-        return new StaffLoginSetupDto(account.Id, email, token);
+        if (!request.SendEmail)
+        {
+            return new StaffLoginSetupDto(account.Id, email, token);
+        }
+
+        var link = $"{invite.Value.AdminSiteUrl.TrimEnd('/')}/set-password?userId={account.Id}&token={Uri.EscapeDataString(token)}";
+        string[] paragraphs =
+        [
+            $"Hi {person.DisplayName},",
+            "You've been given a login for the Shapers Church admin portal. Choose your password using the button below.",
+            "The link works once. If it has expired, ask the person who invited you to send a new one.",
+        ];
+        var plain = string.Join("\n\n", paragraphs) + $"\n\nChoose your password: {link}";
+        await emailSender.SendAsync(
+            new EmailMessage(email, "Set up your Shapers Church login", plain, EmailLayout.Html("Set up your Shapers Church login", paragraphs, "Choose your password", link)),
+            cancellationToken);
+        await audit.RecordAsync(new AuditRecord("identity.staff_login.emailed", "user", account.Id.ToString(), ScopePath.Parse(person.Scope), new { person.Id }), cancellationToken);
+        return new StaffLoginSetupDto(account.Id, email, string.Empty, EmailSent: true);
     }
 
     private async Task<GrantEvaluator> GrantorAsync(CancellationToken cancellationToken)
