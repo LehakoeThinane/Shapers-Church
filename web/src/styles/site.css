@@ -30,6 +30,9 @@
   --site-paper-deep: #E9E2D6; /* colour-check: allow */
   --site-gold-on-paper: #87662A; /* colour-check: allow */
   --site-banner-grey: #EFEFEF; /* colour-check: allow */
+  --site-christmas-red: #7A1419; /* colour-check: allow */
+  --site-christmas-red-deep: #3E080B; /* colour-check: allow */
+  --site-christmas-green: #1E4A33; /* colour-check: allow */
 }
 
 
@@ -621,11 +624,56 @@ main > .page-header + article {
   object-fit: contain;
 }
 
-/* Seasonal hero: poster beside a short message */
+/* Christmas closure: poster beside a short message, under the hero */
 .festive {
-  padding: clamp(32px, 5vw, 64px) 0;
-  border-top: 1px solid var(--night-line);
-  background: var(--night);
+  position: relative;
+  padding: clamp(40px, 6vw, 80px) 0;
+  border-block: 3px solid var(--site-gold);
+  background:
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--site-gold) 14%, transparent), transparent 40%),
+    radial-gradient(circle at 85% 90%, color-mix(in srgb, var(--site-christmas-green) 70%, transparent), transparent 45%),
+    linear-gradient(160deg, var(--site-christmas-red), var(--site-christmas-red-deep));
+  color: var(--site-cream);
+  overflow: hidden;
+}
+
+/* A light scatter of gold "snow" */
+.festive::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--site-gold-bright) 45%, transparent) 1.5px, transparent 2px);
+  background-size: 46px 46px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.festive .wrap {
+  position: relative;
+}
+
+.festive-eyebrow {
+  margin: 0 0 10px;
+  color: var(--site-gold-bright);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.festive-verse {
+  margin: 0 0 20px;
+  padding-left: 14px;
+  border-left: 2px solid var(--site-gold);
+  color: var(--site-gold-soft);
+  font-style: italic;
+}
+
+.festive-signoff {
+  margin-top: 20px !important;
+  color: var(--site-gold-bright);
+  font-family: var(--font-display);
+  font-size: 1.3rem !important;
 }
 
 .hero-festive-grid {
@@ -638,11 +686,14 @@ main > .page-header + article {
 .hero-festive-image {
   width: 100%;
   height: auto;
+  border: 3px solid var(--site-gold);
   border-radius: 18px;
+  box-shadow: var(--shadow-lift);
 }
 
 .hero-festive-text h2 {
   margin: 0 0 16px;
+  color: var(--site-white);
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.1;
