@@ -621,6 +621,45 @@ main > .page-header + article {
   object-fit: contain;
 }
 
+/* Seasonal hero: poster beside a short message */
+.hero.hero-festive {
+  height: auto;
+  min-height: 0;
+  padding: clamp(24px, 4vw, 56px) 0;
+  background: var(--night);
+}
+
+.hero-festive-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.hero-festive-image {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+
+.hero-festive-text h1 {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+}
+
+.hero-festive-text p {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 760px) {
+  .hero-festive-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Service times under the hero */
 .times {
   border-top: 1px solid var(--night-line);
