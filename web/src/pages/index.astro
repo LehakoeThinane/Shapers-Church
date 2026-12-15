@@ -60,23 +60,23 @@ const festiveClosure = !hasEnded('2027-01-09T23:59:00+02:00');
 ---
 
 <Base>
-  {festiveClosure ? (
-  <section class="hero hero-festive" aria-labelledby="festive-title">
+  <section class="hero">
+    <h1 class="visually-hidden">Shapers Church, Rivonia: building productive people for the kingdom of God</h1>
+    <img class="hero-image" src="/images/providence-2026.jpg" alt="The Providence of God: Shapers Church 2026" width="1600" height="900" fetchpriority="high" />
+  </section>
+
+  {festiveClosure && (
+  <section class="festive" aria-labelledby="festive-title">
     <div class="wrap hero-festive-grid">
-      <img class="hero-festive-image" src="/images/closed-festive-2026.jpg" alt="Shapers Church is closed on Sunday for the festive season, back 10 January" width="1254" height="1254" fetchpriority="high" />
+      <img class="hero-festive-image" src="/images/closed-festive-2026.jpg" alt="Shapers Church is closed on Sunday for the festive season, back 10 January" width="1254" height="1254" loading="lazy" />
       <div class="hero-festive-text">
-        <h1 id="festive-title">🎄❤️ Closed on Sunday!</h1>
+        <h2 id="festive-title">🎄❤️ Closed on Sunday!</h2>
         <p>Shapers family, just a reminder that we are closed for the festive season.</p>
         <p>Take this time to rest, spend time with family, and enjoy the holidays. We love you and we’ll miss you!</p>
         <p>We’ll see you back on <strong>Sunday, 10 January</strong>: same time, same place, with open arms! 🫶✨</p>
         <p>We can’t wait to worship with you again in the new year!</p>
       </div>
     </div>
-  </section>
-  ) : (
-  <section class="hero">
-    <h1 class="visually-hidden">Shapers Church, Rivonia: building productive people for the kingdom of God</h1>
-    <img class="hero-image" src="/images/providence-2026.jpg" alt="The Providence of God: Shapers Church 2026" width="1600" height="900" fetchpriority="high" />
   </section>
   )}
 

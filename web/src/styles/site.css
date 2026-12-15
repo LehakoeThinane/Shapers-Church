@@ -622,10 +622,9 @@ main > .page-header + article {
 }
 
 /* Seasonal hero: poster beside a short message */
-.hero.hero-festive {
-  height: auto;
-  min-height: 0;
-  padding: clamp(24px, 4vw, 56px) 0;
+.festive {
+  padding: clamp(32px, 5vw, 64px) 0;
+  border-top: 1px solid var(--night-line);
   background: var(--night);
 }
 
@@ -642,7 +641,7 @@ main > .page-header + article {
   border-radius: 18px;
 }
 
-.hero-festive-text h1 {
+.hero-festive-text h2 {
   margin: 0 0 16px;
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 3rem);
