@@ -55,13 +55,30 @@ const posters = [
 // Upcoming first, then the most recent highlights.
 posters.sort((a, b) => (a.ended === b.ended ? (a.ended ? b.endsAt.localeCompare(a.endsAt) : a.endsAt.localeCompare(b.endsAt)) : a.ended ? 1 : -1));
 const anyUpcoming = posters.some((p) => !p.ended);
+// Festive closure: shown in the hero until we're back on Sunday 10 January 2027.
+const festiveClosure = !hasEnded('2027-01-09T23:59:00+02:00');
 ---
 
 <Base>
+  {festiveClosure ? (
+  <section class="hero hero-festive" aria-labelledby="festive-title">
+    <div class="wrap hero-festive-grid">
+      <img class="hero-festive-image" src="/images/closed-festive-2026.jpg" alt="Shapers Church is closed on Sunday for the festive season, back 10 January" width="1254" height="1254" fetchpriority="high" />
+      <div class="hero-festive-text">
+        <h1 id="festive-title">🎄❤️ Closed on Sunday!</h1>
+        <p>Shapers family, just a reminder that we are closed for the festive season.</p>
+        <p>Take this time to rest, spend time with family, and enjoy the holidays. We love you and we’ll miss you!</p>
+        <p>We’ll see you back on <strong>Sunday, 10 January</strong>: same time, same place, with open arms! 🫶✨</p>
+        <p>We can’t wait to worship with you again in the new year!</p>
+      </div>
+    </div>
+  </section>
+  ) : (
   <section class="hero">
     <h1 class="visually-hidden">Shapers Church, Rivonia: building productive people for the kingdom of God</h1>
     <img class="hero-image" src="/images/providence-2026.jpg" alt="The Providence of God: Shapers Church 2026" width="1600" height="900" fetchpriority="high" />
   </section>
+  )}
 
   <section class="times" aria-label="Service times">
     <div class="wrap times-grid">
