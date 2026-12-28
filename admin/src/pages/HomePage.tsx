@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import banner from '../assets/home-banner.jpg';
+import { Countdown } from '../components/Countdown';
 import { Card } from '../components/ui';
 import { api, formatDateTime, unwrap } from '../lib/api';
 import { can, Permissions, useAccess } from '../lib/access';
@@ -33,6 +34,8 @@ export function HomePage() {
           {name ? `${name}, ` : ''}here&apos;s what&apos;s <span className="serif-accent">waiting for you.</span>
         </h1>
       </header>
+
+      <Countdown />
 
       <section aria-labelledby="tasks-heading" className="stack">
         <h2 id="tasks-heading">Waiting for you</h2>

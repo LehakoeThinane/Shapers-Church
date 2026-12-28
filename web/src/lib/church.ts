@@ -11,6 +11,9 @@ export const church = {
   sunday: { day: 'Sundays', time: '10:00' },
   midweek: { day: 'Wednesdays', time: '19:00', where: 'on Zoom', zoomId: '256 343 3552' },
   founded: 2011,
+  // The countdown on the home page; it disappears at startsAt. The admin portal shows the same one
+  // (admin/src/components/Countdown.tsx).
+  countdown: { startsAt: '2027-01-10T10:00:00+02:00', title: 'Back together in church', when: 'Sunday 10 January 2027 at 10:00' },
   // Accounts without an address yet are left null and stay hidden until one is added.
   social: [
     { label: 'Facebook', href: 'https://www.facebook.com/ShapersChurch/' },

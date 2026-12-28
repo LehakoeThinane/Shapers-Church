@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Countdown from '../components/Countdown.astro';
 import Cover from '../components/Cover.astro';
 import { get, type Schemas } from '../lib/api';
 import { church, growthTrack } from '../lib/church';
@@ -64,6 +65,8 @@ const festiveClosure = !hasEnded('2027-01-09T23:59:00+02:00');
     <h1 class="visually-hidden">Shapers Church, Rivonia: building productive people for the kingdom of God</h1>
     <img class="hero-image" src="/images/providence-2026.jpg" alt="The Providence of God: Shapers Church 2026" width="1600" height="900" fetchpriority="high" />
   </section>
+
+  <Countdown />
 
   {festiveClosure && (
   <section class="festive" aria-labelledby="festive-title">
