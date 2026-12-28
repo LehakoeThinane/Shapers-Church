@@ -1,0 +1,40 @@
+---
+import { hasEnded } from '../lib/archive';
+import { church } from '../lib/church';
+
+// Counts down to the first service of the new year. It's left out of pages built after that moment, and the
+// browser removes it from a page that was built before.
+const { startsAt, title, when } = church.countdown;
+const units = [
+  { key: 'days', label: 'Days' },
+  { key: 'hours', label: 'Hours' },
+  { key: 'minutes', label: 'Minutes' },
+  { key: 'seconds', label: 'Seconds' },
+];
+---
+
+{
+  !hasEnded(startsAt) && (
+    <section class="countdown" aria-labelledby="countdown-title" data-countdown={startsAt}>
+      <div class="wrap countdown-inner">
+        <div>
+          <span class="eyebrow">Counting down</span>
+          <h2 id="countdown-title">{title}</h2>
+          <p class="muted"><time datetime={startsAt}>{when}</time></p>
+        </div>
+        <div class="countdown-clock" role="timer" aria-labelledby="countdown-title">
+          {units.map((u) => (
+            <div class="countdown-unit">
+              <strong data-unit={u.key}>--</strong>
+              <span class="label">{u.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import '../scripts/countdown';
+</script>
